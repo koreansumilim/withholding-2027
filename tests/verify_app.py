@@ -203,7 +203,14 @@ def run():
         check("no_external_resources", "외부 CSS/JS/폰트/이미지 요청 0 (GoatCounter 예외)",
               not re.search(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', html_no_gc)
               and "fonts.googleapis" not in html and "cdn." not in html)
-        check("no_anchor_links", "본문 외부 링크(a href=http) 0건 — 단일 파일 원칙", not re.search(r'<a [^>]*href="http', html))
+        allowed_ai_cta = 'href="https://koreansumilim.github.io/ai-income-finder/"'
+        check("no_anchor_links", "본문 외부 링크(a href=http) 0건 — 단일 파일 원칙 (AI 진단기 배너 1개 제외)",
+              not re.search(r'<a [^>]*href="http', html.replace(allowed_ai_cta, '')))
+        check("ai_income_banner", "AI 부수익 진단기 배너 + GoatCounter 클릭 이벤트(cta:ai-income-finder-from-withholding-2027)",
+              'id="ai-kit-banner"' in html
+              and 'data-goatcounter-click="cta:ai-income-finder-from-withholding-2027"' in html
+              and 'href="https://koreansumilim.github.io/ai-income-finder/"' in html
+              and 'target="_blank" rel="noopener"' in html)
         check("adsense_removed", "AdSense placeholder 슬롯·data-ad-slot 0건", "data-ad-slot" not in html and "AdSense" not in html)
         check("coupang_hidden", "쿠팡 파트너스 슬롯 hidden · 링크 placeholder 없음",
               'data-aff-slot="coupang-1" aria-label="쿠팡 파트너스 추천 상품" hidden' in html
